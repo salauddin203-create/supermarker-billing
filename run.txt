@@ -1,0 +1,3 @@
+cd Backend
+ nodemon.cmd .\server.js
+ 

@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>MS Supermarket - Billing System</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script async crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_cmVsaWV2ZWQtZ251LTY4LmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://fair-oriole-0.clerk.accounts.dev/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* ... (CSS remains exactly as you provided) ... */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Poppins, system-ui, Arial, sans-serif;
+    }
+
+    body {
+      background: #f2f6f5;
+      color: #223;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #17663e;
+      color: #fff;
+      padding: 20px;
+      min-height: 100vh;
+      position: fixed;
+    }
+
+    .logo {
+      font-weight: 700;
+      margin-bottom: 24px;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav a {
+      color: inherit;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      opacity: 0.9;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: #fff;
+      color: #17663e;
+      font-weight: 600;
+    }
+
+    .main {
+      margin-left: 260px;
+      padding: 18px;
+      width: calc(100% - 260px)
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px
+    }
+
+    header h1 {
+      font-size: 20px;
+      color: #0e4d2d
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .invoice {
+      background: #fff;
+      padding: 14px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px
+    }
+
+    th,
+    td {
+      padding: 8px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+      vertical-align: middle
+    }
+
+    th {
+      background: #e8f3ef;
+      color: #333;
+      font-weight: 600
+    }
+
+    button,
+    .btn {
+      background: #17663e;
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: #17663e 1px solid;
+    }
+
+    .btn.secondary {
+      background: #efefef;
+      color: #333;
+      border:transparent 1px solid;
+    }
+    .btn.secondary:hover{
+      border: #17663e 1px solid;
+    }
+
+    .btn.danger {
+      background: #ff6b6b
+    }
+
+    .small {
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 6px
+    }
+
+    .input,
+    select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      min-width: 80px
+    }
+
+    .total-cell {
+      font-weight: 700;
+      color: #0e4d2d
+    }
+
+    .autocomplete {
+      position: relative
+    }
+
+    .suggestions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      background: #fff;
+      border: 1px solid #ddd;
+      z-index: 50;
+      max-height: 180px;
+      overflow: auto;
+      border-radius: 6px;
+      margin-top: 6px
+    }
+
+    .suggestions div {
+      padding: 8px 10px;
+      cursor: pointer
+    }
+
+    .suggestions div:hover {
+      background: #f2f2f2
+    }
+
+    .items-catalog {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start
+    }
+
+    .catalog-list {
+      width: 100%;
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      overflow: auto
+    }
+
+    .catalog-search {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px
+    }
+
+    .product-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      border-bottom: 1px solid #f0f0f0
+    }
+
+    .product-emoji {
+      font-size: 28px;
+      width: 44px;
+      text-align: center
+    }
+
+    .product-name {
+      flex: 1;
+      font-weight: 600
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px
+    }
+
+    .bill-card {
+      background: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center
+    }
+
+    .bill-meta {
+      font-size: 13px;
+      color: #555
+    }
+
+    .notes {
+      margin-top: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      border-radius: 8px;
+      padding: 10px;
+      border: 1px solid #ddd
+    }
+
+    .hidden {
+      display: none
+    }
+
+    @media (max-width:900px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      body {
+        display: block
+      }
+    }
+
+    #catalog-rows {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 15px;
+      padding: 10px;
+    }
+
+    .product-card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .product-card:hover {
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .product-emoji {
+      font-size: 28px;
+      margin: auto;
+    }
+
+    .product-name {
+      font-size: 14px;
+      margin: 5px 0;
+    }
+
+    .product-price {
+      font-weight: bold;
+      color: #2a7;
+    }
+
+    .cl-internal-b3fm6y {
+      display: none;
+    }
+
+    @media print {
+
+      /* Hide UI elements like sidebar, buttons, and navigation */
+      .sidebar,
+      .top-actions,
+      .actions,
+      .delete-row,
+      h2,
+      #login-btn,
+      #add-row,
+      #clear-rows {
+        display: none !important;
+      }
+
+      /* Reset layout for printing */
+      body {
+        background: white;
+        display: block;
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 0;
+      }
+
+      .invoice {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+
+      /* Style inputs as plain text for the printout */
+      .input,
+      textarea {
+        border: none !important;
+        padding: 0 !important;
+        outline: none !important;
+        background: transparent !important;
+        appearance: none;
+        -moz-appearance: none;
+        -webkit-appearance: none;
+      }
+
+      /* Ensure table fits the page */
+      table {
+        border: 1px solid #000;
+      }
+
+      th {
+        background: #eee !important;
+        color: #000 !important;
+        border-bottom: 2px solid #000;
+      }
+
+      /* Optional: Force the browser to print colors/backgrounds */
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    .view-only-mode .delete-row,
+    .view-only-mode #add-row,
+    .view-only-mode #clear-rows,
+    .view-only-mode #save-bill {
+      display: none !important;
+    }
+
+    .view-only-mode input,
+    .view-only-mode select,
+    .view-only-mode textarea {
+      background: #f9f9f9 !important;
+      border: 1px solid transparent !important;
+      pointer-events: none;
+      /* Disables clicking/typing */
+      color: #555;
+    }
+
+    /* If the button is in the <header>, use body class or target the button directly */
+    .view-only-mode #save-bill {
+      display: none !important;
+    }
+
+    /* Make sure the "New Bill" button is ALWAYS visible so you can exit View Mode */
+    #new-bill {
+      display: block !important;
+    }
+
+    /* Logo Styling */
+    .logo-container, .btn-outline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 35px;
+      padding: 0 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      color: #fff;
+      stroke-width: 2.5px;
+    }
+
+    /* Nav Icons */
+    .nav a i {
+      width: 18px;
+      height: 18px;
+      margin-right: 12px;
+      opacity: 0.8;
+    }
+
+    .nav a.active i {
+      opacity: 1;
+    }
+
+    /* Auth Button */
+    .auth-wrapper {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+    }
+
+    .btn-outline {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 18px;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+  </style>
+</head>
+
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="logo-container">
+      <i data-lucide="shopping-cart" class="logo-icon"></i>
+      <div class="logo-text">MS SUPERMARKET</div>
+    </div>
+
+    <nav class="nav">
+      <a href="#" id="nav-home" class="active" >
+        <i data-lucide="layout-dashboard" style="margin-right: 10px;"></i> Home
+      </a>
+      <a href="#" id="nav-history">
+        <i data-lucide="history" style="margin-right: 10px;"></i> History
+      </a>
+      <a href="#" id="nav-items">
+        <i data-lucide="package" style="margin-right: 10px;"></i> Products
+      </a>
+    </nav>
+
+    <div class="auth-wrapper">
+      <button id="login-btn" class="btn-outline" >
+        
+        <i data-lucide="user-round" style="margin-right: 10px;"></i> <span id="login-text">Login</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header>
+      <div>
+        <h1>Billing System</h1>
+        <div id="current-datetime" style="color:#666;font-size:13px;margin-top:4px"></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn secondary" id="print-bill" >
+          <i data-lucide="printer" style="width:16px; height:16px; vertical-align:middle; margin-right:4px;"></i> Print
+        </button>
+        <button class="btn" id="new-bill">
+          <i data-lucide="plus" style="width:16px; height:16px; vertical-align:middle; margin-right:4px;"></i> New
+        </button>
+        <button class="btn secondary" id="save-bill">
+          <i data-lucide="save" style="width:16px; height:16px; vertical-align:middle; margin-right:4px;"></i> Save
+        </button>
+      </div>
+    </header>
+
+    <section id="home-view">
+      <div class="invoice">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+          <div style="flex:1">
+            <div style="font-size:13px;color:#666"><b>Customer Name:</b></div>
+            <input id="customer-name" class="input" placeholder="Jhon Doe" />
+          </div>
+          <div style="flex:1">
+            <div style="font-size:13px;color:#666"><b>Phone No:</b></div>
+            <input id="customer-phone" class="input" type="number"
+              oninput="if (this.value.length > 10) this.value = this.value.slice(0, 10);" placeholder="9876543210" />
+          </div>
+          <div style="width:220px">
+            <div style="font-size:13px;color:#666"><b>Bill No:</b></div>
+            <input id="bill-no" class="input" readonly />
+          </div>
+
+          <div style="width:220px;text-align:right">
+
+            <div id="bill-date" style="font-weight:700"></div>
+          </div>
+        </div>
+
+        <table id="items-table">
+          <thead>
+            <tr>
+              <th style="width:48px">S.No</th>
+              <th style="min-width:260px">Product</th>
+              <th style="width:150px">Quantity</th>
+              <th style="width:140px">Price (₹)</th>
+              <th style="width:140px">Total (₹)</th>
+              <th style="width:90px">Action</th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+
+        <div class="actions" style="display:flex;gap:10px;align-items:center;margin-top:12px">
+          <button class="btn small" id="add-row">+ Add Item</button>
+          <button class="btn small secondary" id="clear-rows">Clear All</button>
+          <div style="margin-left:auto;text-align:right;">
+            <div style="font-size:13px;color:#666">Sub Total</div>
+            <div style="font-weight:700;font-size:18px" id="sub-total">₹ 0</div>
+          </div>
+        </div>
+
+        <div class="notes">
+          <div style="flex:1">
+            <label style="font-size:13px;color:#555">Notes:</label>
+            <textarea id="bill-note" placeholder="Type notes here..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="history-view" class="hidden">
+      <h2>Billing History</h2>
+      <div class="history-list" id="history-list"></div>
+    </section>
+
+    <section id="items-view" class="hidden">
+      <h2>Items Catalog</h2>
+      <div class="items-catalog" style="margin-top:12px">
+        <div class="catalog-list">
+          <div class="catalog-search">
+            <input id="catalog-search-input" class="input" placeholder="Search products..." />
+          </div>
+          <div id="catalog-rows"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+
+    document.getElementById('print-bill').onclick = () => {
+      // 1. Validation (Optional)
+      if (itemsBody.querySelectorAll('tr').length === 0) {
+        alert("Cannot print an empty bill.");
+        return;
+      }
+
+      // 2. Browser Print quirk: ensure values typed in inputs are visible
+      // We convert input values to attributes so the print engine sees them
+      document.querySelectorAll('input, textarea').forEach(el => {
+        el.setAttribute('value', el.value);
+      });
+
+      // 3. Trigger Print
+      window.print();
+    };
+
+    window.addEventListener("load", async () => {
+      lucide.createIcons();
+      await Clerk.load();
+
+      const btn = document.getElementById("login-btn");
+
+      function updateButton() {
+  const btn = document.getElementById("login-btn");
+  
+  if (Clerk.user) {
+    // We keep the icon and only change the text
+    btn.innerHTML = `<i data-lucide="user-round" style="margin-right: 10px;"></i> Profile`;
+    btn.onclick = () => Clerk.openUserProfile();
+  } else {
+    btn.innerHTML = `<i data-lucide="user-round" style="margin-right: 10px;"></i> Login`;
+    btn.onclick = () => Clerk.openSignIn();
+  }
+
+  // CRITICAL: Re-run Lucide because we just injected new HTML
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+}
+
+      // Run once
+      updateButton();
+
+      // Update when auth state changes
+      Clerk.addListener(updateButton);
+
+    });
+  </script>
+  <script>
+    const API_URL = "http://localhost:5000/api/bills";
+    const PRODUCTS = [
+      { id: 'P0001', name: 'Basmati Rice 5kg', emoji: '🌾', price: 420, category: 'Groceries' },
+      { id: 'P0002', name: 'Sona Masoori Rice 5kg', emoji: '🌾', price: 360, category: 'Groceries' },
+      { id: 'P0003', name: 'Cooking Oil 1L', emoji: '🛢️', price: 220, category: 'Groceries' },
+      { id: 'P0004', name: 'Sunflower Oil 1L', emoji: '🛢️', price: 210, category: 'Groceries' },
+      { id: 'P0005', name: 'Wheat Flour 5kg', emoji: '🌾', price: 260, category: 'Groceries' },
+      { id: 'P0006', name: 'Maida 1kg', emoji: '🌾', price: 65, category: 'Groceries' },
+      { id: 'P0007', name: 'Rava / Soji 1kg', emoji: '🌾', price: 55, category: 'Groceries' },
+      { id: 'P0008', name: 'Toor Dal 1kg', emoji: '🥣', price: 140, category: 'Groceries' },
+      { id: 'P0009', name: 'Moong Dal 1kg', emoji: '🥣', price: 130, category: 'Groceries' },
+      { id: 'P0010', name: 'Chana Dal 1kg', emoji: '🥣', price: 95, category: 'Groceries' },
+
+      { id: 'P0011', name: 'Sugar 1kg', emoji: '🍬', price: 48, category: 'Groceries' },
+      { id: 'P0012', name: 'Salt 1kg', emoji: '🧂', price: 22, category: 'Groceries' },
+      { id: 'P0013', name: 'Turmeric Powder 200g', emoji: '🧂', price: 40, category: 'Spices' },
+      { id: 'P0014', name: 'Chilli Powder 200g', emoji: '🌶️', price: 60, category: 'Spices' },
+      { id: 'P0015', name: 'Coriander Powder 200g', emoji: '🌿', price: 50, category: 'Spices' },
+      { id: 'P0016', name: 'Garam Masala 100g', emoji: '🧂', price: 70, category: 'Spices' },
+      { id: 'P0017', name: 'Black Pepper 100g', emoji: '🧂', price: 90, category: 'Spices' },
+
+      { id: 'P0018', name: 'Milk 1L', emoji: '🥛', price: 55, category: 'Dairy' },
+      { id: 'P0019', name: 'Curd 500g', emoji: '🥛', price: 35, category: 'Dairy' },
+      { id: 'P0020', name: 'Eggs (12pcs)', emoji: '🥚', price: 80, category: 'Dairy' },
+      { id: 'P0021', name: 'Butter 200g', emoji: '🧈', price: 120, category: 'Dairy' },
+      { id: 'P0022', name: 'Cheese Slices', emoji: '🧀', price: 95, category: 'Dairy' },
+      { id: 'P0023', name: 'Paneer 200g', emoji: '🧀', price: 90, category: 'Dairy' },
+
+      { id: 'P0024', name: 'Bread', emoji: '🍞', price: 40, category: 'Bakery' },
+      { id: 'P0025', name: 'Brown Bread', emoji: '🍞', price: 50, category: 'Bakery' },
+      { id: 'P0026', name: 'Burger Buns', emoji: '🍔', price: 45, category: 'Bakery' },
+      { id: 'P0027', name: 'Pizza Base', emoji: '🍕', price: 70, category: 'Bakery' },
+      { id: 'P0028', name: 'Cake Slice', emoji: '🍰', price: 60, category: 'Bakery' },
+
+      { id: 'P0029', name: 'Apple 1kg', emoji: '🍎', price: 180, category: 'Fruits' },
+      { id: 'P0030', name: 'Banana 1 dozen', emoji: '🍌', price: 60, category: 'Fruits' },
+      { id: 'P0031', name: 'Orange 1kg', emoji: '🍊', price: 120, category: 'Fruits' },
+      { id: 'P0032', name: 'Mango 1kg', emoji: '🥭', price: 150, category: 'Fruits' },
+      { id: 'P0033', name: 'Watermelon', emoji: '🍉', price: 90, category: 'Fruits' },
+      { id: 'P0034', name: 'Pineapple', emoji: '🍍', price: 80, category: 'Fruits' },
+
+      { id: 'P0035', name: 'Potato 1kg', emoji: '🥔', price: 35, category: 'Vegetables' },
+      { id: 'P0036', name: 'Onion 1kg', emoji: '🧅', price: 40, category: 'Vegetables' },
+      { id: 'P0037', name: 'Tomato 1kg', emoji: '🍅', price: 30, category: 'Vegetables' },
+      { id: 'P0038', name: 'Carrot 1kg', emoji: '🥕', price: 50, category: 'Vegetables' },
+      { id: 'P0039', name: 'Cabbage', emoji: '🥬', price: 35, category: 'Vegetables' },
+      { id: 'P0040', name: 'Cauliflower', emoji: '🥦', price: 45, category: 'Vegetables' },
+
+      { id: 'P0041', name: 'Biscuits Pack', emoji: '🍪', price: 25, category: 'Snacks' },
+      { id: 'P0042', name: 'Chocolate Bar', emoji: '🍫', price: 40, category: 'Snacks' },
+      { id: 'P0043', name: 'Potato Chips', emoji: '🍟', price: 30, category: 'Snacks' },
+      { id: 'P0044', name: 'Nachos', emoji: '🌮', price: 60, category: 'Snacks' },
+      { id: 'P0045', name: 'Popcorn', emoji: '🍿', price: 35, category: 'Snacks' },
+
+      { id: 'P0046', name: 'Instant Noodles', emoji: '🍜', price: 20, category: 'Packaged Food' },
+      { id: 'P0047', name: 'Pasta 500g', emoji: '🍝', price: 65, category: 'Packaged Food' },
+      { id: 'P0048', name: 'Tomato Ketchup 200g', emoji: '🍅', price: 90, category: 'Packaged Food' },
+      { id: 'P0049', name: 'Mayonnaise 250g', emoji: '🥫', price: 120, category: 'Packaged Food' },
+      { id: 'P0050', name: 'Peanut Butter', emoji: '🥜', price: 180, category: 'Packaged Food' },
+
+      { id: 'P0051', name: 'Tea Powder 250g', emoji: '🍵', price: 120, category: 'Beverages' },
+      { id: 'P0052', name: 'Coffee 200g', emoji: '☕', price: 160, category: 'Beverages' },
+      { id: 'P0053', name: 'Green Tea 250g', emoji: '🍵', price: 140, category: 'Beverages' },
+      { id: 'P0054', name: 'Soft Drink 1L', emoji: '🥤', price: 70, category: 'Beverages' },
+      { id: 'P0055', name: 'Fruit Juice 1L', emoji: '🧃', price: 95, category: 'Beverages' },
+
+      { id: 'P0056', name: 'Mineral Water 1L', emoji: '💧', price: 20, category: 'Beverages' },
+      { id: 'P0057', name: 'Energy Drink 250ml', emoji: '🥤', price: 110, category: 'Beverages' },
+
+      { id: 'P0058', name: 'Shampoo 180ml', emoji: '🧴', price: 160, category: 'Personal Care' },
+      { id: 'P0059', name: 'Lux Soap Bar', emoji: '🧼', price: 35, category: 'Personal Care' },
+      { id: 'P0060', name: 'Colgate Toothpaste', emoji: '🪥', price: 95, category: 'Personal Care' },
+      { id: 'P0061', name: 'Toothbrush', emoji: '🪥', price: 40, category: 'Personal Care' },
+      { id: 'P0062', name: 'Himalaya Face Wash', emoji: '🧴', price: 120, category: 'Personal Care' },
+      { id: 'P0063', name: 'Hand Wash', emoji: '🧴', price: 90, category: 'Personal Care' },
+
+      { id: 'P0064', name: 'Laundry Detergent 1kg', emoji: '🧺', price: 180, category: 'Household' },
+      { id: 'P0065', name: 'Dishwash Liquid', emoji: '🧴', price: 95, category: 'Household' },
+      { id: 'P0066', name: 'Floor Cleaner', emoji: '🧽', price: 150, category: 'Household' },
+      { id: 'P0067', name: 'Phenyl 1L', emoji: '🧴', price: 120, category: 'Household' },
+      { id: 'P0068', name: 'Garbage Bags', emoji: '🗑️', price: 60, category: 'Household' },
+
+      { id: 'P0069', name: 'Tissue Paper', emoji: '🧻', price: 75, category: 'Household' },
+      { id: 'P0070', name: 'Aluminium Foil', emoji: '📦', price: 85, category: 'Household' },
+      { id: 'P0071', name: 'Cling Wrap', emoji: '📦', price: 70, category: 'Household' },
+
+      { id: 'P0072', name: 'Ice Cream Cup', emoji: '🍨', price: 40, category: 'Frozen' },
+      { id: 'P0073', name: 'Ice Cream Family Pack', emoji: '🍦', price: 220, category: 'Frozen' },
+      { id: 'P0074', name: 'Frozen Peas', emoji: '🫛', price: 90, category: 'Frozen' },
+      { id: 'P0075', name: 'Frozen Corn', emoji: '🌽', price: 95, category: 'Frozen' },
+
+      { id: 'P0076', name: 'Jam 200g', emoji: '🍓', price: 110, category: 'Packaged Food' },
+      { id: 'P0077', name: 'Honey 250g', emoji: '🍯', price: 160, category: 'Packaged Food' },
+      { id: 'P0078', name: 'Cornflakes', emoji: '🥣', price: 180, category: 'Breakfast' },
+      { id: 'P0079', name: 'Oats 1kg', emoji: '🥣', price: 150, category: 'Breakfast' },
+      { id: 'P0080', name: 'Muesli', emoji: '🥣', price: 220, category: 'Breakfast' },
+
+      { id: 'P0081', name: 'Cashew 250g', emoji: '🥜', price: 280, category: 'Dry Fruits' },
+      { id: 'P0082', name: 'Almond 250g', emoji: '🥜', price: 300, category: 'Dry Fruits' },
+      { id: 'P0083', name: 'Raisins 250g', emoji: '🍇', price: 140, category: 'Dry Fruits' },
+      { id: 'P0084', name: 'Pistachio 200g', emoji: '🥜', price: 320, category: 'Dry Fruits' },
+
+      { id: 'P0085', name: 'Ready Idli Batter', emoji: '🍚', price: 60, category: 'Ready Food' },
+      { id: 'P0086', name: 'Ready Dosa Batter', emoji: '🥞', price: 65, category: 'Ready Food' },
+      { id: 'P0087', name: 'Pickle Jar', emoji: '🥫', price: 120, category: 'Packaged Food' },
+      { id: 'P0088', name: 'Papad Pack', emoji: '🍘', price: 90, category: 'Snacks' },
+      { id: 'P0089', name: 'Samosa Pack', emoji: '🥟', price: 80, category: 'Snacks' },
+      { id: 'P0090', name: 'Spring Rolls', emoji: '🥢', price: 140, category: 'Snacks' },
+
+      { id: 'P0091', name: 'Coconut Oil 500ml', emoji: '🛢️', price: 140, category: 'Groceries' },
+      { id: 'P0092', name: 'Olive Oil 500ml', emoji: '🛢️', price: 420, category: 'Groceries' },
+      { id: 'P0093', name: 'Vinegar 200ml', emoji: '🧴', price: 60, category: 'Groceries' },
+      { id: 'P0094', name: 'Soy Sauce', emoji: '🧴', price: 90, category: 'Groceries' },
+      { id: 'P0095', name: 'Chilli Sauce', emoji: '🌶️', price: 85, category: 'Groceries' },
+
+      { id: 'P0096', name: 'Kitchen Towels', emoji: '🧻', price: 75, category: 'Household' },
+      { id: 'P0097', name: 'Matchbox Pack', emoji: '🔥', price: 15, category: 'Household' },
+      { id: 'P0098', name: 'Candle Pack', emoji: '🕯️', price: 40, category: 'Household' },
+      { id: 'P0099', name: 'Plastic Cups', emoji: '🥤', price: 50, category: 'Household' },
+      { id: 'P0100', name: 'Plastic Plates', emoji: '🍽️', price: 60, category: 'Household' }
+    ];
+
+    const catalog = document.getElementById("catalog-rows");
+
+    function loadCatalog() {
+      catalog.innerHTML = "";
+
+      PRODUCTS.forEach(product => {
+        const item = document.createElement("div");
+        item.className = "product-card";
+
+        item.innerHTML = `
+      <div class="product-emoji">${product.emoji}</div>
+      <div class="product-name">${product.name}</div>
+      <div class="product-price">₹${product.price}</div>
+    `;
+
+        // When clicked add product to billing row
+        item.addEventListener("click", () => {
+          createRow(product);
+        });
+
+        catalog.appendChild(item);
+      });
+    }
+
+    // load catalog when page opens
+    loadCatalog();
+
+    let priceOverrides = JSON.parse(localStorage.getItem('product_prices_v1') || '{}');
+
+    // Utility
+    const money = (v) => '₹ ' + Number(v).toLocaleString('en-IN');
+    const parseQtyText = (q) => {
+      if (q.includes('/')) { const p = q.split('/'); return Number(p[0]) / Number(p[1]); }
+      return Number(q) || 0;
+    };
+
+    // Initialize Clerk
+    window.addEventListener("load", async () => {
+      await Clerk.load();
+      if (!Clerk.user) Clerk.openSignIn();
+    });
+
+    // Navigation
+    const views = { home: 'home-view', history: 'history-view', items: 'items-view' };
+    const navs = { home: 'nav-home', history: 'nav-history', items: 'nav-items' };
+
+    function showView(viewName) {
+      Object.keys(views).forEach(v => {
+        document.getElementById(views[v]).classList.add('hidden');
+        document.getElementById(navs[v]).classList.remove('active');
+      });
+      document.getElementById(views[viewName]).classList.remove('hidden');
+      document.getElementById(navs[viewName]).classList.add('active');
+      if (viewName === 'history') renderHistoryList();
+      if (viewName === 'items') renderCatalog();
+    }
+
+    document.getElementById('nav-home').onclick = () => showView('home');
+    document.getElementById('nav-history').onclick = () => showView('history');
+    document.getElementById('nav-items').onclick = () => showView('items');
+
+    // Billing Logic
+    const itemsBody = document.getElementById('items-body');
+    const billNoEl = document.getElementById('bill-no');
+
+    function generateBillNo() { billNoEl.value = 'BILL-' + Date.now(); }
+    generateBillNo();
+    function attachRowListeners(tr) {
+      const itemInput = tr.querySelector('.item-input');
+      const suggestionsDiv = tr.querySelector('.suggestions');
+      const qtySelect = tr.querySelector('.qty-select');
+      const manualQty = tr.querySelector('.manual-qty');
+      const priceInput = tr.querySelector('.price-input');
+      const totalCell = tr.querySelector('.total-cell');
+
+      // --- AUTOCOMPLETE LOGIC ---
+      itemInput.oninput = () => {
+        const val = itemInput.value.toLowerCase();
+        suggestionsDiv.innerHTML = '';
+        if (!val) { suggestionsDiv.classList.add('hidden'); return; }
+
+        const matches = PRODUCTS.filter(p => p.name.toLowerCase().includes(val)).slice(0, 5);
+
+        if (matches.length > 0) {
+          suggestionsDiv.classList.remove('hidden');
+          matches.forEach(p => {
+            const div = document.createElement('div');
+            div.innerHTML = `${p.emoji} ${p.name} - <b>₹${p.price}</b>`;
+            div.onclick = () => {
+              itemInput.value = p.name;
+              priceInput.value = p.price;
+              suggestionsDiv.classList.add('hidden');
+              calculate();
+            };
+            suggestionsDiv.appendChild(div);
+          });
+        } else {
+          suggestionsDiv.classList.add('hidden');
+        }
+      };
+
+      // Hide suggestions when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!tr.contains(e.target)) suggestionsDiv.classList.add('hidden');
+      });
+
+      // --- CALCULATION LOGIC ---
+      const calculate = () => {
+        const q = qtySelect.value === 'Manual' ? Number(manualQty.value) : Number(qtySelect.value);
+        const p = Number(priceInput.value);
+        totalCell.textContent = money(q * p);
+        updateSubTotal();
+      };
+
+      qtySelect.onchange = () => {
+        manualQty.classList.toggle('hidden', qtySelect.value !== 'Manual');
+        calculate();
+      };
+
+      manualQty.oninput = calculate;
+      priceInput.oninput = calculate;
+
+      tr.querySelector('.delete-row').onclick = () => {
+        tr.remove();
+        updateSno();
+        updateSubTotal();
+      };
+    }
+    function createRow(data = {}) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="sno"></td>
+        <td class="autocomplete">
+          <input class="input item-input" style="width:100%" value="${data.name || ''}" placeholder="Product Name" onkeydown="if(event.key === 'Enter'){ createRow(); }" >
+          <div class="suggestions hidden"></div>
+        </td>
+        <td>
+          <select class="input qty-select">
+            <option value="1">1</option><option value="2">2</option><option value="0.5">0.5</option><option value="Manual">Manual</option>
+          </select>
+          <input class="input manual-qty hidden" style="width:100%; margin-top:5px" placeholder="Qty">
+        </td>
+        <td><input type="number" class="input price-input" value="${data.price || 0}"></td>
+        <td class="total-cell">₹ 0</td>
+        <td><button class="btn small danger delete-row">X</button></td>
+      `;
+
+      itemsBody.appendChild(tr);
+      attachRowListeners(tr);
+      updateSno();
+    }
+
+    function updateSno() {
+      itemsBody.querySelectorAll('tr').forEach((tr, i) => tr.querySelector('.sno').textContent = i + 1);
+    }
+
+    function updateSubTotal() {
+      let total = 0;
+      itemsBody.querySelectorAll('tr').forEach(tr => {
+        const txt = tr.querySelector('.total-cell').textContent.replace(/[₹, ]/g, '');
+        total += Number(txt) || 0;
+      });
+      document.getElementById('sub-total').textContent = money(total);
+    }
+
+    document.getElementById('add-row').onclick = () => createRow();
+
+    // API interactions
+    document.getElementById('save-bill').onclick = async () => {
+      if (!Clerk.user) return alert("Sign in required");
+
+      const items = [];
+      itemsBody.querySelectorAll('tr').forEach(tr => {
+        const name = tr.querySelector('.item-input').value;
+        if (!name) return;
+        items.push({
+          name,
+          qty: tr.querySelector('.qty-select').value === 'Manual' ? Number(tr.querySelector('.manual-qty').value) : Number(tr.querySelector('.qty-select').value),
+          price: Number(tr.querySelector('.price-input').value)
+        });
+      });
+
+      const payload = {
+        userId: Clerk.user.id,
+        billNo: billNoEl.value,
+        customer: document.getElementById('customer-name').value,
+        phone: document.getElementById('customer-phone').value,
+        items,
+        total: Number(document.getElementById('sub-total').textContent.replace(/[₹, ]/g, '')),
+        note: document.getElementById('bill-note').value
+      };
+      if (payload.customer && payload.phone) {
+
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          alert("Bill Saved!");
+          resetBill();
+        } catch (err) { alert("Save failed"); }
+      } else {
+        alert("Please Fill the necessary Fields")
+      }
+    };
+
+    async function renderHistoryList() {
+      const list = document.getElementById('history-list');
+      list.innerHTML = 'Loading...';
+      try {
+        const res = await fetch(`${API_URL}/${Clerk.user.id}`);
+        const bills = await res.json();
+        list.innerHTML = '';
+
+        bills.reverse().forEach(b => {
+          const div = document.createElement('div');
+          div.className = 'bill-card';
+          div.innerHTML = `
+        <div>
+          <div style="font-weight:700">${b.billNo} - ${b.customer}</div>
+          <div class="bill-meta">${new Date(b.date).toLocaleString()}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px">
+           <div style="font-weight:800;color:#17663e">${money(b.total)}</div>
+           <button class="btn small" onclick="viewBill('${b._id}')">View</button> 
+           <button class="btn small danger" onclick="deleteBill('${b._id}')">Delete</button>
+        </div>
+      `;
+          list.appendChild(div);
+        });
+      } catch (e) { list.innerHTML = 'Error loading history'; }
+    }
+
+    window.deleteBill = async (id) => {
+      if (!confirm("Delete this bill?")) return;
+      await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+      renderHistoryList();
+    };
+
+    function resetBill() {
+      // 1. Remove View Only Mode
+      document.getElementById('home-view').classList.remove('view-only-mode');
+
+      // 2. Re-enable the Save button
+      const saveBtn = document.getElementById('save-bill');
+      saveBtn.disabled = false;
+      saveBtn.style.display = 'inline-block'; // Ensure it's visible again
+      saveBtn.style.cursor = 'pointer'
+
+      // 3. Clear fields
+      itemsBody.innerHTML = '';
+      document.getElementById('customer-name').value = '';
+      document.getElementById('customer-phone').value = '';
+      document.getElementById('bill-note').value = '';
+
+      generateBillNo();
+      createRow();
+      updateSubTotal();
+    }
+    document.getElementById('new-bill').onclick = resetBill;
+    createRow(); // Initial row
+    window.viewBill = async (id) => {
+      try {
+        const res = await fetch(`${API_URL}/detail/${id}`);
+        if (!res.ok) throw new Error("Bill not found");
+        const bill = await res.json();
+        console.log(bill)
+        // 1. Activate View Only Mode
+        document.getElementById('home-view').classList.add('view-only-mode');
+        document.getElementById('save-bill').disabled = true;
+        document.getElementById('save-bill').style.cursor = 'not-allowed';
+
+        // 2. Populate Header
+        document.getElementById('customer-name').value = bill.customer || '';
+        document.getElementById('customer-phone').value = bill.phone || '';
+        document.getElementById('bill-no').value = bill.billNo;
+        document.getElementById('bill-note').value = bill.note || '';
+
+        // 3. Populate Items Table
+        itemsBody.innerHTML = '';
+        bill.items.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+        <td class="sno"></td>
+        <td class="autocomplete">
+          <input class="input item-input" style="width:100%" value="${item.name}">
+          <div class="suggestions hidden"></div>
+        </td>
+        <td>
+          <input class="input" style="width:100%" value="${item.qty}">
+        </td>
+        <td><input type="number" class="input price-input" value="${item.price}"></td>
+        <td class="total-cell">${money(item.qty * item.price)}</td>
+        <td><button class="btn small danger delete-row">X</button></td>
+      `;
+          itemsBody.appendChild(tr);
+        });
+
+        updateSno();
+        updateSubTotal();
+        showView('home');
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    };
+
+  </script>
+</body>
+
+</html>
